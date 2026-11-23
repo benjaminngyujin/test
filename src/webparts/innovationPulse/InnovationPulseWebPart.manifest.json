@@ -1,13 +1,14 @@
 {
   "$schema": "https://developer.microsoft.com/json-schemas/spfx/client-side-web-part-manifest.schema.json",
-  "id": "d9043009-e2ae-48ef-87cf-537f9e3a099e",
+  "id": "d719e3b1-64d4-4a58-911c-a4d2918a7a1b",
   "alias": "InnovationPulseWebPart",
   "componentType": "WebPart",
   "version": "*",
   "manifestVersion": 2,
   "requiresCustomScript": false,
   "supportedHosts": [
-    "SharePointWebPart"
+    "SharePointWebPart",
+    "SharePointFullPage"
   ],
   "supportsThemeVariants": false,
   "preconfiguredEntries": [
@@ -24,9 +25,9 @@
       },
       "officeFabricIconFontName": "Page",
       "properties": {
-        "newsList": "",
-        "viewsList": "",
-        "enableTracking": false
+        "newsList": "1cdfa241-5497-402e-ae10-01f20b4adc03",
+        "viewsList": "a0366eb4-26ab-4989-80e1-5d366b853a76",
+        "enableTracking": true
       }
     }
   ]

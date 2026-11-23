@@ -91,6 +91,26 @@ For more detail, see [porting instructions](docs/portability.md),
 [banner replacement instructions](docs/banner-prompts.md).
 
 
+## If TypeScript cannot find `InnovationPulseWebPartStrings`
+
+This is an SPFx localization alias, not an npm package. The spelling and capitals
+must be exactly `InnovationPulseWebPartStrings`. Keep these files together:
+
+- `src/webparts/innovationPulse/loc/mystrings.d.ts` declares the module's types.
+- `src/webparts/innovationPulse/loc/en-us.js` supplies the English text at runtime.
+- `config/config.json` registers the alias under `localizedResources` with the
+  value `lib/webparts/innovationPulse/loc/{locale}.js`.
+
+The web-part file explicitly references `./loc/mystrings.d.ts` so the declaration
+is included even when compiling that file separately. Do not add top-level
+imports or exports to the declaration file; that changes how TypeScript treats it.
+
+When porting, copy the whole `src` folder and run the restore command above.
+If root configuration already exists and conflicts, reconcile it with
+`src/project/config/config.json` before applying changes. Then run `npm run build`.
+If the build passes but VS Code still shows the error, run **TypeScript: Restart
+TS Server** from the command palette.
+
 ## What belongs in Git
 
 Commit `src`, dependency lockfiles, required root build configuration, shared VS
@@ -102,3 +122,18 @@ never put real credentials in them.
 To change ignore rules, edit `src/project/.gitignore` and run
 `node src/tooling/project.cjs apply`. Git ignore rules do not remove files that
 are already tracked, and do not replace a secrets check before committing.
+
+## Local UI testing without SharePoint
+
+The optional sibling **mocked-src/** folder provides a standalone browser host
+using the same components, styles and images from src, with a separate fictional
+data service. From the repository root run `npm run mock`, then open
+http://localhost:4322. Source edits rebuild automatically; refresh to see them.
+Use the development toolbar to simulate empty data, failures and Insights access.
+See `mocked-src/README.md` for the scenarios and checks.
+
+The production entry point always uses SharePointListsService. Mock previewing
+never changes list settings or column mappings. Continue copying **src/** alone
+for production handoff; no mock files need to be replaced or removed. Copy the
+sibling mocked-src folder only when local UI preview is also wanted. The optional
+mock commands require that folder, while normal build/test/lint commands do not.

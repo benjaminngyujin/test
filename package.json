@@ -14,7 +14,11 @@
     "project:check": "node src/tooling/project.cjs check",
     "project:restore": "node src/tooling/project.cjs restore",
     "prebuild": "npm run project:check",
-    "prebuild:dev": "npm run project:check"
+    "prebuild:dev": "npm run project:check",
+    "mock": "node mocked-src/tooling/run.cjs",
+    "mock:build": "node mocked-src/tooling/run.cjs --build",
+    "mock:check": "gulp sass && tsc --project mocked-src/tsconfig.json",
+    "test:mock": "node mocked-src/tooling/service.test.cjs"
   },
   "dependencies": {
     "@microsoft/sp-core-library": "1.21.1",

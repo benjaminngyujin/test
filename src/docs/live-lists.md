@@ -1,6 +1,11 @@
 # Connecting the real SharePoint lists
 
-There is no mock data provider or `data` folder. `InnovationPulse.tsx` receives an
+The production source has no mock data provider or `data` folder. An optional
+sibling `mocked-src/` folder provides local UI preview with a separate fictional
+data service; it is not part of the production handoff or bundle. Both flows share
+the same UI in src. See [../AGENTS.md](../AGENTS.md) for agent instructions.
+
+`InnovationPulse.tsx` receives an
 `IInnovationPulseService` through props. The web part creates a
 `SharePointListsService` using its authenticated SPFx context. List contents are
 read at runtime and are not included in the source handoff or deployment package.

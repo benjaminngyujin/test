@@ -48,11 +48,28 @@ categories and unknown labels. See [banner prompts](docs/banner-prompts.md).
 
 ## Article transition
 
-Clicking a tile opens the portaled `ArticleDialog.tsx` reader. GSAP **3.13.0** morphs the panel's position and dimensions from the clicked card over 520 ms, with a quick start and gentle settle. A decorative, non-interactive card snapshot fades out as the article content appears. The article stays at its final width during expansion, so its text does not stretch or repeatedly reflow. Closing returns to the card over 360 ms, with a brief snapshot crossfade at the end. The backdrop fades independently. An interrupted opening closes from its current bounds without jumping; a missing or offscreen source uses a short fade. Reduced-motion preferences skip the transition, and viewport/preference changes settle it immediately.
+Clicking a tile opens the portaled `ArticleDialog.tsx` reader. The white panel
+expands from the card while a separate decorative copy of its image frame moves
+into the reader's image position over 560 ms. The image keeps `object-fit: cover`
+as its crop changes; category fallback artwork follows the same path. Reader
+text stays at its final width and fades in near the end of the transition.
 
-Animation edit points are in `components/ArticleDialog.tsx`: the opening timeline in `useLayoutEffect`, closing timeline in `close`, and decorative snapshot in `makePreview`. Keep snapshot cleanup, original source-opacity restoration, focus restoration, and responsive inline-style cleanup intact when changing timing. The card snapshot is hidden from assistive technology and has no interactive wrapper.
+Closing reverses the panel and image movement over 460 ms. Closing during opening
+reuses the moving image at its current position, rather than jumping to the final
+reader position. Real reader artwork is hidden only during the transition and
+restored when the decorative copy is removed. Source-card opacity and focus are
+restored on close or unmount.
 
-The existing Radix Dialog **1.1.6** handles modal focus, background scroll locking, Escape, and outside clicks. Focus returns to the clicked tile after closing. The reader is portaled outside SharePoint ancestor stacking contexts, with responsive spacing, a scrollable panel, and a clearer metadata layout. No dependency versions changed. See [GSAP fromTo](https://gsap.com/docs/v3/GSAP/gsap.fromTo()/) and [Radix Dialog](https://www.radix-ui.com/primitives/docs/components/dialog) for the underlying APIs.
+The source and reader frames are identified by `data-article-image` in
+`InnovationPulse.tsx`. The temporary copy uses `data-article-transition-image`,
+is inert and hidden from assistive technology, and contains no card text. Keep
+these hooks together when changing markup. Partially clipped/offscreen artwork
+uses the normal fade instead of flying from a hidden position. Reduced-motion
+preferences skip animation; viewport/preference changes settle active timelines.
+
+Radix Dialog continues to handle modal focus, background scroll locking, Escape
+and outside clicks. The reader remains independently scrollable after the
+transition. No animation-specific styles or mock data are required in production.
 
 ## Validation
 
@@ -62,3 +79,18 @@ stubs and do not contact a tenant. The prior card-transition browser checks
 covered keyboard focus, mobile layout, interruption, and reduced motion.
 Live SharePoint connectivity, column types, and permissions must be verified
 in the destination environment. No deployment or live-list writes were performed.
+
+## Local UI testing without SharePoint
+
+The optional sibling **mocked-src/** folder provides a standalone browser host
+using the same components, styles and images from src, with a separate fictional
+data service. From the repository root run `npm run mock`, then open
+http://localhost:4322. Source edits rebuild automatically; refresh to see them.
+Use the development toolbar to simulate empty data, failures and Insights access.
+See `mocked-src/README.md` for the scenarios and checks.
+
+The production entry point always uses SharePointListsService. Mock previewing
+never changes list settings or column mappings. Continue copying **src/** alone
+for production handoff; no mock files need to be replaced or removed. Copy the
+sibling mocked-src folder only when local UI preview is also wanted. The optional
+mock commands require that folder, while normal build/test/lint commands do not.

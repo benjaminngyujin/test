@@ -13,8 +13,8 @@ export default class InnovationPulseWebPart extends BaseClientSideWebPart<IInnov
   private serviceKey = '';
   public render(): void {
     const settings: IListSettings = {
-      newsList: (this.properties.newsList || '').trim(),
-      viewsList: (this.properties.viewsList || '').trim(),
+      newsList: (this.properties.newsList || '1cdfa241-5497-402e-ae10-01f20b4adc03').trim(),
+      viewsList: (this.properties.viewsList || 'a0366eb4-26ab-4989-80e1-5d366b853a76').trim(),
       enableTracking: this.properties.enableTracking === true
     };
     const key = JSON.stringify(settings);

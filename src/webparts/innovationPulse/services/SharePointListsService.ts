@@ -70,9 +70,11 @@ export class SharePointListsService implements IInnovationPulseService {
       }
       if (field) {
         const expected = key === 'ArticleId' ? /^(Number|Integer)$/
-          : ['articledate', 'SourcePublishDate', 'ViewedAt'].indexOf(key) !== -1 ? /^DateTime$/
+          : ['articledate', 'ViewedAt'].indexOf(key) !== -1 ? /^DateTime$/
+          : key === 'SourcePublishDate' ? /^Text$/
           : key === 'InDib' ? /^Boolean$/
-          : ['sourceurl', 'SourceUrl', 'ArticleImageUrl'].indexOf(key) !== -1 ? /^(Text|URL)$/
+          : key === 'ArticleImageUrl' ? /^(Text|Note|URL)$/
+          : ['sourceurl', 'SourceUrl'].indexOf(key) !== -1 ? /^(Text|URL)$/
           : /^(Text|Note|Choice)$/;
         if (!expected.test(field.TypeAsString)) throw new Error(`Column "${names[key]}" has an incompatible type (${field.TypeAsString}). See src/docs/live-lists.md.`);
       }
@@ -106,7 +108,7 @@ export class SharePointListsService implements IInnovationPulseService {
         articlebody: this.plain(value('articlebody')), articledate: this.date(value('articledate')),
         sourceurl: this.url(value('sourceurl')), Category: this.text(value('Category')),
         SubCategory: this.text(value('SubCategory')), Region: this.text(value('Region')), Country: this.text(value('Country')),
-        SourcePublishDate: this.date(value('SourcePublishDate')), DBSImplication: this.plain(value('DBSImplication')),
+        SourcePublishDate: this.text(value('SourcePublishDate')), DBSImplication: this.plain(value('DBSImplication')),
         SourcePublisher: this.text(value('SourcePublisher')), ArticleImageUrl: this.url(value('ArticleImageUrl')),
         InDib: value('InDib') === true || value('InDib') === 1
       };
