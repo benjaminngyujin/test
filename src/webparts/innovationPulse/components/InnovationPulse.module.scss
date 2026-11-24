@@ -123,10 +123,115 @@
   h1 { color: #fff; max-width: 680px; overflow-wrap: anywhere; }
   .intro { color: #e0e9f4; max-width: 560px; }
 }
+.signalsLogo {
+  display: flex;
+  width: max-content;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.signalsLogoMark {
+  display: block;
+  width: 62px;
+  height: 32px;
+  overflow: visible;
+}
+.signalsWaveBase,
+.signalsWavePulse {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.signalsWaveBase {
+  stroke: #769000;
+  stroke-width: 2.4px;
+  opacity: .8;
+}
+.signalsWavePulse {
+  stroke: #c0ee00;
+  stroke-width: 2.8px;
+  stroke-dasharray: 8 90;
+  filter: drop-shadow(0 0 2px #c0ee00);
+  animation: signalsWaveSweep 2.2s linear infinite;
+}
+.signalsWordmark {
+  color: #c0ee00;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: .28em;
+  line-height: 1;
+}
+@keyframes signalsWaveSweep {
+  to { stroke-dashoffset: -98; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .signalsWavePulse { display: none; }
+}
 @media (max-width: 600px) {
   .hero { min-height: 220px; padding: 28px 20px; border-radius: 12px; }
 }
 .cardImageFrame { position:relative; display:block; width:calc(100% + 28px); height:132px; margin:-14px -14px 4px; overflow:hidden; border-radius:11px 11px 0 0; background:linear-gradient(135deg,#dbe8f6,#f1f5fa 55%,#d4e2f1); } .cardImageFrame img { position:relative; z-index:1; display:block; width:100%; height:100%; object-fit:cover; } .cardImageFallback { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; color:#62738a; font-size:12px; font-weight:600; letter-spacing:.04em; } .articleImageFrame { position:relative; margin:16px 0 22px; overflow:hidden; border-radius:12px; background:linear-gradient(135deg,#dbe8f6,#f1f5fa 55%,#d4e2f1); } .articleImage { position:relative; z-index:1; display:block; width:100%; height:240px; margin:0; object-fit:cover; } .articleImageFallback { position:absolute; inset:0; display:none; align-items:center; justify-content:center; color:#62738a; font-size:13px; font-weight:600; } .articleTags { display:flex; flex-wrap:wrap; gap:8px; margin:0 0 20px; } .articleTag { display:inline-flex; flex-wrap:wrap; align-items:baseline; gap:5px; border:1px solid #d6e2f0; border-radius:999px; background:#f5f8fc; padding:7px 11px; color:#34465c; font-size:12px; line-height:1.3; } .articleTag strong { color:#53657b; font-size:10px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; } @media(max-width:640px) { .cardImageFrame { height:170px; } .articleImage { height:190px; } }
 
-/* Category-specific inline artwork shown whenever a story has no usable source image. */
-.cardImageFrame,.articleImageFrame { overflow:hidden; } .articleImageFrame { height:240px; } .cardImageFallback,.articleImageFallback { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; overflow:hidden; text-align:center; } .articleImageFallback { display:none; } .articleImageVisible { display:flex !important; } .cardImageFallback svg,.articleImageFallback svg { position:absolute; inset:0; width:100%; height:100%; } .placeholderOrb { fill:rgba(255,255,255,.25); stroke:none; } .placeholderOrbAlt { fill:rgba(255,255,255,.18); stroke:none; } .placeholderArt { color:#315b84; opacity:.82; } .placeholderLabel { position:relative; z-index:2; max-width:80%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; border:1px solid rgba(255,255,255,.72); border-radius:999px; background:rgba(255,255,255,.78); padding:6px 12px; color:#243449; font-size:12px; font-weight:700; } .cardImageFallback[data-theme='wealth'],.articleImageFallback[data-theme='wealth'] { background:linear-gradient(135deg,#dce8f0,#b8d2d1 52%,#f0e5ca); } .cardImageFallback[data-theme='wealth'] .placeholderArt,.articleImageFallback[data-theme='wealth'] .placeholderArt { color:#286c68; } .cardImageFallback[data-theme='security'],.articleImageFallback[data-theme='security'] { background:linear-gradient(135deg,#dce4f1,#b9c8df 52%,#e8dbe3); } .cardImageFallback[data-theme='security'] .placeholderArt,.articleImageFallback[data-theme='security'] .placeholderArt { color:#4d568c; } .cardImageFallback[data-theme='payments'],.articleImageFallback[data-theme='payments'] { background:linear-gradient(135deg,#d9e7f1,#bddbd9 52%,#e8e5cc); } .cardImageFallback[data-theme='payments'] .placeholderArt,.articleImageFallback[data-theme='payments'] .placeholderArt { color:#287b79; } .cardImageFallback[data-theme='ai'],.articleImageFallback[data-theme='ai'] { background:linear-gradient(135deg,#d9def3,#bed6ec 52%,#e5d5ec); } .cardImageFallback[data-theme='ai'] .placeholderArt,.articleImageFallback[data-theme='ai'] .placeholderArt { color:#6256a3; } .cardImageFallback[data-theme='innovation'],.articleImageFallback[data-theme='innovation'] { background:linear-gradient(135deg,#dcebf0,#c9deec 52%,#f1dfd2); } @media(max-width:640px) { .articleImageFrame { height:190px; } }
+/* Realistic, locally bundled category artwork; shared by card and reader placeholders. */
+.cardImageFrame,.articleImageFrame { overflow:hidden; }
+.articleImageFrame { height:240px; }
+.cardImageFallback,.articleImageFallback {
+  display:flex;
+  align-items:flex-start;
+  justify-content:flex-start;
+  overflow:hidden;
+  background-color:#13293d;
+  background-size:cover;
+  background-position:right center;
+  text-align:left;
+}
+.articleImageFallback { display:none; }
+.articleImageVisible { display:flex !important; }
+.placeholderLabel {
+  position:absolute;
+  top:8px;
+  left:8px;
+  z-index:2;
+  box-sizing:border-box;
+  max-width:calc(100% - 16px);
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  border:0;
+  border-radius:4px;
+  background:rgba(255,255,255,.94);
+  padding:2px 6px;
+  color:#243449;
+  font-size:10px;
+  font-weight:600;
+  line-height:14px;
+  letter-spacing:0;
+}
+@media(max-width:640px) { .articleImageFrame { height:190px; } }
+
+.newsHighlights { display: grid; gap: 24px; margin-bottom: 32px; }
+.highlightGrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 900px) { .highlightGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .highlightGrid { grid-template-columns: 1fr; } }
+
+.signalsPanel {
+  padding: 40px 24px;
+  border-radius: 16px;
+  background: #091729;
+  color: #fff;
+}
+.signalsPanel h1 { margin: 20px 0 0; font-size: 28px; }
+
+.hero { position: relative; isolation: isolate; overflow: hidden; }
+.heroImage {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-size: cover;
+  background-position: center right;
+  pointer-events: none;
+  transition: opacity 550ms ease-in-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .heroImage { transition: none; }
+}

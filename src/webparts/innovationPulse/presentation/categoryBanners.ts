@@ -18,6 +18,7 @@ export const categoryBanners: ICategoryBanner[] = [
 // eslint-disable-next-line @typescript-eslint/no-var-requires -- SPFx webpack resolves this static asset to its deployed URL.
 export const defaultBanner: string = require('../assets/banners/landing.jpg');
 export function bannerForCategory(category: string): string {
-  const match = categoryBanners.filter(entry => entry.name === category)[0];
+  const key = category.trim().toLowerCase();
+  const match = categoryBanners.filter(entry => entry.name.toLowerCase() === key)[0];
   return match ? match.imageUrl : defaultBanner;
 }

@@ -18,6 +18,7 @@ function load(filename) {
     window: { setTimeout: callback => { callback(); return 0; } },
     require(name) {
       if (name === 'react') return React;
+      if (name === 'framer-motion') return require('framer-motion');
       if (name === '@microsoft/sp-http') return { SPHttpClient: { configurations: { v1: {} } } };
       // Portal/focus/animation behavior is exercised in the browser checks.
       if (name === './ArticleDialog') return { ArticleDialog: props => React.createElement('section', {}, props.children) };
@@ -27,7 +28,12 @@ function load(filename) {
         return name;
       }
       if (name.endsWith('.scss')) return { default: {} };
-      if (name.startsWith('.')) return load(path.resolve(path.dirname(filename), name + '.ts'));
+      if (name.startsWith('.')) {
+        const base = path.resolve(path.dirname(filename), name);
+        const sourceFile = [base + '.ts', base + '.tsx'].find(candidate => fs.existsSync(candidate));
+        if (!sourceFile) throw new Error('Missing local source module: ' + name);
+        return load(sourceFile);
+      }
       throw new Error('Unexpected external dependency: ' + name);
     }
   }, { filename });
@@ -40,7 +46,7 @@ const { categoryBanners, bannerForCategory, defaultBanner } = load(path.join(roo
 const Component = load(path.join(root, 'components/InnovationPulse.tsx')).default;
 const site = 'https://tenant.example/sites/innovation';
 const response = (value, status = 200) => ({ ok: status >= 200 && status < 300, status, json: async () => value });
-const types = key => /date/i.test(key) || key === 'ViewedAt' ? 'DateTime' : key === 'InDib' ? 'Boolean' : key === 'ArticleId' ? 'Number' : /url/i.test(key) ? 'URL' : 'Text';
+const types = key => key === 'SourcePublishDate' ? 'Text' : /date/i.test(key) || key === 'ViewedAt' ? 'DateTime' : key === 'InDib' ? 'Boolean' : key === 'ArticleId' ? 'Number' : /url/i.test(key) ? 'URL' : 'Text';
 const schema = names => Object.entries(names).map(([key, name]) => ({ Title: name, InternalName: key, TypeAsString: types(key) }));
 const calls = [], writes = [];
 let deny = false, missing = false, failedWrite = false, foreignPage = false;
@@ -102,7 +108,41 @@ const component = svc => {
   await c.loadNews();
   assert.equal(c.state.items.length, 2);
   c.setState({ categoryFilter: 'GenAI' });
-  assert.ok(renderToStaticMarkup(c.render()).includes('List item'));
+  const markup = renderToStaticMarkup(c.render());
+  assert.ok(markup.includes('List item'));
+  assert.ok(!markup.includes('aria-label="Signals"'));
+  assert.ok(!markup.includes('SIGNALS'));
+  assert.ok(markup.indexOf('<nav') < markup.indexOf('<header'));
+  const highlights = component(live);
+  const story = (Id, Region, articledate) => ({ ...news[0], Id, Title: 'Headline ' + Id, Region, articledate });
+  highlights.setState({ loading: false, items: [
+    ...Array.from({ length: 8 }, (_, i) => story(i + 1, 'Asia-Pacific', '2026-11-24T00:00:00Z')),
+    story(20, 'Asia-Pacific', '2026-11-23T16:00:00Z'),
+    story(21, 'Asia-Pacific', '2026-11-23T15:59:59Z'),
+    story(22, 'Asia-Pacific', 'invalid'),
+    story(23, '', '2026-11-24T09:00:00Z'),
+    ...Array.from({ length: 8 }, (_, i) => story(30 + i, ['US / North America', 'Europe', 'Global / Multi-region'][i % 3], '2026-11-23T00:00:00Z'))
+  ] });
+  const sections = highlights.newsHighlights(new Date('2026-11-24T02:00:00Z'));
+  assert.equal(sections[0].items.length, 6);
+  assert.equal(sections[0].items[0].Id, 8);
+  assert.ok(sections[0].items.every(item => item.Region === 'Asia-Pacific' && item.Id <= 8));
+  assert.equal(sections[1].items.length, 6);
+  assert.equal(sections[1].items[0].Id, 37);
+  assert.ok(sections[1].items.every(item => item.Id >= 30));
+  highlights.setState({ items: [story(20, ' asia-pacific ', '2026-11-23T16:00:00Z'), story(21, 'Asia-Pacific', '2026-11-23T15:59:59Z')] });
+  assert.equal(highlights.newsHighlights(new Date('2026-11-24T02:00:00Z'))[0].items.length, 1, 'Singapore midnight boundary');
+  assert.ok(renderToStaticMarkup(highlights.render()).includes('Today in Asia-Pacific'));
+  highlights.setState({ appliedSearchQuery: 'Headline' });
+  assert.ok(!renderToStaticMarkup(highlights.render()).includes('Today in Asia-Pacific'));
+  highlights.switchTab('signals');
+  const signalsMarkup = renderToStaticMarkup(highlights.render());
+  assert.ok(signalsMarkup.includes('Coming soon.'));
+  assert.ok(signalsMarkup.includes('SIGNALS'));
+  assert.ok(!signalsMarkup.includes('<header'));
+  assert.equal(highlights.state.canViewInsights, false, 'Signals does not grant Insights access');
+  highlights.switchTab('articles');
+  assert.equal(highlights.state.activeTab, 'articles');
   c.setState({ appliedSearchQuery: 'absent term' });
   assert.ok(renderToStaticMarkup(c.render()).includes('No articles match'));
   const unconfigured = component(service({ newsList: '' }));

@@ -20,9 +20,9 @@ export function createArticles(): INewsItem[] {
       items.push({
         Id, Title: `${headline}${variant ? ` — pilot ${variant + 1}` : ''}`,
         articlebody: `FICTIONAL UI TEST ARTICLE. This sample explores ${Category.toLowerCase()} in financial services.\n\nA demonstration team is evaluating customer needs, operational constraints and possible adoption paths. No real company announcement or research finding is represented.\n\nThe pilot includes discovery, a limited trial and a review of customer feedback. This longer paragraph helps test card truncation, reader scrolling and responsive layouts.`,
-        sourceurl: `/sample-source.html?article=${Id}`, articledate: `2026-11-${String(23 - variant).padStart(2, '0')}T08:00:00Z`,
+        sourceurl: `/sample-source.html?article=${Id}`, articledate: new Date(Date.now() - Math.floor(variant / 2) * 86400000).toISOString(),
         Order: 100 - Id, Category, SubCategory: variant % 2 ? 'Market developments' : 'Pilot programmes',
-        Region: variant % 2 ? 'Asia Pacific' : 'Global', Country: variant % 2 ? 'Singapore' : 'Multiple markets',
+        Region: ['Asia-Pacific', 'US / North America', 'Asia-Pacific', 'Europe', 'Asia-Pacific', 'Global / Multi-region'][variant], Country: variant % 2 ? 'Singapore' : 'Multiple markets',
         SourcePublishDate: `2026-11-${String(22 - variant).padStart(2, '0')}T08:00:00Z`,
         DBSImplication: 'Illustrative implication: evaluate customer value, integration needs and operational readiness before considering a limited pilot.',
         SourcePublisher: 'Pulse Demo Newsroom', ArticleImageUrl: '', InDib: variant % 2 === 0

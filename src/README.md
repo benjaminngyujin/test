@@ -43,8 +43,19 @@ context; no credentials are stored in the source.
 ## Categories and banners
 
 Filters and sections are derived from actual list articles. The nine established
-categories have realistic AI-generated banners, with a general image for All
-categories and unknown labels. See [banner prompts](docs/banner-prompts.md).
+categories have realistic AI-generated banners, also used as card and reader
+placeholders when an article image is missing or fails to load. Each category
+uses its own artwork; matching ignores case and surrounding whitespace. Unknown
+labels use the general landing image. Placeholders crop toward the right-hand
+subject and display a compact 10px category badge at the top left. All artwork
+is bundled locally for the internal-network handoff; no external image service
+is required. See [banner prompts](docs/banner-prompts.md).
+
+## Signals brand mark
+
+The hero renders the SIGNALS wordmark and ECG line as inline SVG/CSS rather than
+loading the animated recording. A bright green trace travels across the waveform;
+the static line remains when reduced motion is enabled.
 
 ## Article transition
 
@@ -94,3 +105,5 @@ never changes list settings or column mappings. Continue copying **src/** alone
 for production handoff; no mock files need to be replaced or removed. Copy the
 sibling mocked-src folder only when local UI preview is also wanted. The optional
 mock commands require that folder, while normal build/test/lint commands do not.
+
+The default Articles view starts with up to six Asia-Pacific stories uploaded today (Singapore time), followed by up to six latest stories with a nonempty region other than Asia-Pacific, including Global / Multi-region. Both use the existing article-date ordering, then Order and ID for ties. Empty groups show an availability message; category and search filters show the category results instead. Signals is a separate public tab with a Coming soon view; Insights retains its list-permission checks.
