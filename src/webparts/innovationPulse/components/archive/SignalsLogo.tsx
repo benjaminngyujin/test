@@ -1,5 +1,5 @@
 import * as React from 'react';
-import styles from './InnovationPulse.module.scss';
+import styles from './SignalsLogo.module.scss';
 
 export const SignalsLogo: React.FC = () => (
   <div className={styles.signalsLogo} role='img' aria-label='Signals'>

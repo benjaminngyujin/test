@@ -1,0 +1,44 @@
+.signalsLogo {
+  display: flex;
+  width: max-content;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.signalsLogoMark {
+  display: block;
+  width: 62px;
+  height: 32px;
+  overflow: visible;
+}
+.signalsWaveBase,
+.signalsWavePulse {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.signalsWaveBase {
+  stroke: #769000;
+  stroke-width: 2.4px;
+  opacity: .8;
+}
+.signalsWavePulse {
+  stroke: #c0ee00;
+  stroke-width: 2.8px;
+  stroke-dasharray: 8 90;
+  filter: drop-shadow(0 0 2px #c0ee00);
+  animation: signalsWaveSweep 2.2s linear infinite;
+}
+.signalsWordmark {
+  color: #c0ee00;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: .28em;
+  line-height: 1;
+}
+@keyframes signalsWaveSweep {
+  to { stroke-dashoffset: -98; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .signalsWavePulse { display: none; }
+}

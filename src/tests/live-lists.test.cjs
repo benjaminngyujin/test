@@ -18,13 +18,14 @@ function load(filename) {
     window: { setTimeout: callback => { callback(); return 0; } },
     require(name) {
       if (name === 'react') return React;
+      if (name === 'gsap') return require('gsap');
       if (name === 'framer-motion') return require('framer-motion');
       if (name === '@microsoft/sp-http') return { SPHttpClient: { configurations: { v1: {} } } };
       // Portal/focus/animation behavior is exercised in the browser checks.
       if (name === './ArticleDialog') return { ArticleDialog: props => React.createElement('section', {}, props.children) };
-      if (name.endsWith('.jpg')) {
+      if (/\.(jpg|png|svg)$/.test(name)) {
         const asset = path.resolve(path.dirname(filename), name);
-        assert.ok(fs.statSync(asset).size > 10000, 'Banner asset must exist: ' + name);
+        assert.ok(fs.statSync(asset).size > 100, 'Banner asset must exist: ' + name);
         return name;
       }
       if (name.endsWith('.scss')) return { default: {} };
@@ -107,15 +108,17 @@ const component = svc => {
   const c = component(live);
   await c.loadNews();
   assert.equal(c.state.items.length, 2);
+  c.finishIntro();
+  c.completeIntroExit();
   c.setState({ categoryFilter: 'GenAI' });
   const markup = renderToStaticMarkup(c.render());
   assert.ok(markup.includes('List item'));
   assert.ok(!markup.includes('aria-label="Signals"'));
   assert.ok(!markup.includes('SIGNALS'));
-  assert.ok(markup.indexOf('<nav') < markup.indexOf('<header'));
+  assert.ok(markup.indexOf('Innovation Pulse Daily') < markup.indexOf('<nav'));
   const highlights = component(live);
   const story = (Id, Region, articledate) => ({ ...news[0], Id, Title: 'Headline ' + Id, Region, articledate });
-  highlights.setState({ loading: false, items: [
+  highlights.setState({ loading: false, introPending: false, items: [
     ...Array.from({ length: 8 }, (_, i) => story(i + 1, 'Asia-Pacific', '2026-11-24T00:00:00Z')),
     story(20, 'Asia-Pacific', '2026-11-23T16:00:00Z'),
     story(21, 'Asia-Pacific', '2026-11-23T15:59:59Z'),
@@ -137,10 +140,14 @@ const component = svc => {
   assert.ok(!renderToStaticMarkup(highlights.render()).includes('Today in Asia-Pacific'));
   highlights.switchTab('signals');
   const signalsMarkup = renderToStaticMarkup(highlights.render());
-  assert.ok(signalsMarkup.includes('Coming soon.'));
-  assert.ok(signalsMarkup.includes('SIGNALS'));
-  assert.ok(!signalsMarkup.includes('<header'));
+  assert.ok(signalsMarkup.includes('Innovation Pulse Daily'));
+  assert.ok(signalsMarkup.includes('A disruptive innovator'));
+  assert.ok(!signalsMarkup.includes('aria-roledescription="carousel"'));
+  assert.equal((signalsMarkup.match(/<header/g) || []).length, 1, 'Signals only has the shared navigation header');
   assert.equal(highlights.state.canViewInsights, false, 'Signals does not grant Insights access');
+  assert.equal(highlights.state.introPending, false);
+  assert.ok(!signalsMarkup.includes('data-loading-screen'));
+  assert.ok(!renderToStaticMarkup(highlights.render()).includes('data-loading-screen'));
   highlights.switchTab('articles');
   assert.equal(highlights.state.activeTab, 'articles');
   c.setState({ appliedSearchQuery: 'absent term' });
@@ -149,6 +156,25 @@ const component = svc => {
   await unconfigured.loadNews();
   assert.equal(unconfigured.state.loading, false);
   assert.ok(unconfigured.state.error.includes('set the news list'));
+  const introRequests = [];
+  const opening = component({ getNews: () => new Promise(resolve => introRequests.push(resolve)) });
+  assert.ok(!renderToStaticMarkup(opening.render()).includes('role="tablist"'), 'Hide navigation during opening');
+  const openingLoad = opening.loadNews();
+  opening.finishIntro();
+  assert.equal(opening.state.introPending, true, 'Opening waits for slow data');
+  introRequests[0](news); await openingLoad;
+  assert.equal(opening.state.introExiting, true, 'Ready data starts the exit animation');
+  assert.equal(opening.state.introPending, true, 'Opening stays mounted during exit');
+  opening.completeIntroExit();
+  assert.equal(opening.state.introPending, false);
+  assert.ok(renderToStaticMarkup(opening.render()).includes('role="tablist"'), 'Show navigation after opening');
+  const refreshLoad = opening.loadNews();
+  assert.equal(opening.state.introPending, false, 'Refresh does not replay opening');
+  introRequests[1](news); await refreshLoad;
+  opening.changeCategory('GenAI');
+  assert.equal(opening.state.introPending, false, 'Category changes do not replay opening');
+  opening.switchTab('signals');
+  assert.equal(opening.state.introPending, false, 'Tab changes do not replay opening');
   // Resolve a newer request first: old results must never replace it.
   const pending = [];
   const racing = component({ getNews: () => new Promise(resolve => pending.push(resolve)) });

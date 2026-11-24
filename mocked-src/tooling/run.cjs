@@ -18,7 +18,7 @@ const compiler = webpack({
   module: { rules: [
     { test: /\.tsx?$/, exclude: /node_modules/, use: path.join(__dirname, 'typescript-loader.cjs') },
     { test: /\.scss$/, use: [path.join(__dirname, 'style-loader.cjs'), { loader: require.resolve('css-loader'), options: { esModule: false, modules: { localIdentName: '[name]__[local]__[hash:base64:5]' } } }, path.join(__dirname, 'sass-loader.cjs')] },
-    { test: /\.(jpg|png|svg)$/, type: 'asset/resource' }
+    { test: /\.(jpg|png|svg|ttf)$/, type: 'asset/resource' }
   ] }
 });
 const report = (error, stats) => {
@@ -39,7 +39,7 @@ const report = (error, stats) => {
 if (buildOnly) {
   compiler.run((error, stats) => { report(error, stats); compiler.close(error => { if (error) { console.error(error); process.exitCode = 1; } }); });
 } else {
-  const types = { '.html': 'text/html', '.js': 'text/javascript', '.map': 'application/json', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml' };
+  const types = { '.html': 'text/html', '.js': 'text/javascript', '.map': 'application/json', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.ttf': 'font/ttf' };
   const server = http.createServer((request, response) => {
     let filename;
     try {

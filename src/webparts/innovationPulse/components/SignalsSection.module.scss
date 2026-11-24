@@ -1,0 +1,76 @@
+@font-face {
+  font-family: 'Signals Open Sans';
+  src: url('../assets/signals/OpenSans-SemiBold.ttf') format('truetype');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+.signals { color: #222; }
+.scene { position: relative; isolation: isolate; overflow: hidden; background: #fff; aspect-ratio: 1928 / 1078; min-height: 560px; }
+.artwork { position: absolute; inset: 0 auto 0 0; width: 52.44%; height: 100%; }
+.spark { fill: #e50019; }
+.heading { position: absolute; bottom: calc(53.8% + 14px); left: 58.7%; right: 3%; }
+.heading h1 { margin: 0; font-weight: 500; }
+.script { display: block; width: 256px; max-width: 100%; margin-top: 0; line-height: 0; }
+.script img { display: block; width: 100%; height: auto; }
+.title { display: block; color: #c00; font-family: 'Signals Open Sans', 'Open Sans', sans-serif; font-size: 38px; font-weight: 600; line-height: 1; letter-spacing: normal; }
+.description { position: absolute; top: calc(46.2% + 14px); left: 58.7%; right: 5%; }
+.description h2 { margin: 0 0 16px; font-family: inherit; font-size: 20px; font-weight: 600; color: #243449; }
+.description p { margin: 0; max-width: 400px; color: #505050; font-size: 17px; line-height: 1.8; font-weight: 300; }
+.threadDesktop, .threadMobile { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
+.threadMobile { display: none; }
+.thread { fill: none; stroke: #e50019; stroke-width: 1.7px; vector-effect: non-scaling-stroke; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1000 1000; stroke-dashoffset: 1000; animation: threadTravel 5.2s cubic-bezier(.4, 0, .2, 1) 0ms both; }
+@keyframes threadTravel {
+  0% { stroke-dashoffset: 1000; }
+  // Start the exit with momentum instead of easing up from a standstill.
+  45% { stroke-dashoffset: 0; animation-timing-function: cubic-bezier(.2, .25, .2, 1); }
+  100% { stroke-dashoffset: -1000; }
+}
+@media (min-width: 901px) and (max-width: 1100px) {
+  .title { font-size: 32px; }
+  .script { width: 220px; }
+}
+@media (max-width: 900px) {
+  .scene { aspect-ratio: auto; min-height: 0; padding-bottom: 40px; }
+  .artwork { position: relative; display: block; width: 100%; height: 430px; }
+  .threadDesktop { display: none; }
+  .threadMobile { display: block; height: 430px; }
+  .heading, .description { position: relative; inset: auto; margin: 0 28px; }
+  .heading { margin-top: 8px; }
+  .script { width: 220px; }
+  .title { font-size: 28px; }
+  .description { margin-top: 16px; }
+  .description p { font-size: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .thread { animation: none; stroke-dashoffset: 0; }
+}
+
+/* Ambient bulb motion is separate from the existing one-shot red thread. */
+.baseMesh { transform-origin: 515px 952px; animation: bulbBase 7s ease-in-out infinite; }
+.baseRipples ellipse { fill: none; stroke: #8e8882; stroke-width: .8; transform-origin: 515px 1002px; animation: baseRipple 7s ease-in-out infinite; }
+.motionControl { margin-top: 28px; padding: 6px 0; border: 0; border-bottom: 1px solid #c6c6c6; background: transparent; color: #626262; font: inherit; font-size: 12px; cursor: pointer; }
+.motionControl:focus-visible { outline: 2px solid #c00; outline-offset: 4px; }
+.scene[data-motion-paused='true'] {
+  .baseMesh, .baseRipples ellipse { animation-play-state: paused; }
+}
+
+
+@keyframes bulbBase {
+  0%, 100% { transform: translateY(0) scale(1, 1); }
+  50% { transform: translateY(2px) scale(1.025, .96); }
+}
+@keyframes baseRipple {
+  0%, 100% { opacity: .07; transform: translateY(0) scale(.96, .92); }
+  50% { opacity: .28; transform: translateY(3px) scale(1.045, 1.06); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .baseMesh, .baseRipples ellipse { animation: none; transform: none; }
+  .baseRipples ellipse { opacity: .12; }
+  .motionControl { display: none; }
+}
+
+.signals[data-static='true'] .thread { animation: none; stroke-dashoffset: -1000; }
+
+.signals[data-exiting='true'] .scene { overflow:visible; }
+.description h2 { line-height:1.3; }
