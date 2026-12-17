@@ -7,6 +7,11 @@ function load(filename) {
   const module = { exports: {} };
   const js = ts.transpileModule(fs.readFileSync(filename, 'utf8'), { compilerOptions: { target: ts.ScriptTarget.ES2018, module: ts.ModuleKind.CommonJS } }).outputText;
   vm.runInNewContext(js, { module, exports: module.exports, URL, setTimeout, require(name) {
+    if (/^\.\/assets\/news\/[a-z-]+\.jpg$/.test(name)) {
+      const asset = path.resolve(path.dirname(filename), name);
+      assert.ok(fs.readFileSync(asset).subarray(0,2).equals(Buffer.from([0xff,0xd8])), 'Fixture link points to an actual local JPEG');
+      return '/assets/' + path.basename(asset);
+    }
     assert.equal(name, './fixtures', 'Mock service must not import a network client');
     return load(path.resolve(path.dirname(filename), name + '.ts'));
   } }, { filename });
@@ -17,6 +22,12 @@ function load(filename) {
   const service = new Service('populated', 0, 'http://localhost:4999');
   const articles = await service.getNews();
   assert.equal(articles.length, 54);
+  assert.deepEqual(Array.from(articles.filter(row => row.ArticleImageUrl), row => row.Id), [1,7,25,43]);
+  const imageError = await new Service('fast-image-errors', 0).getNews();
+  assert.deepEqual(Array.from(imageError, row => row.ArticleImageUrl), ['/missing-fast-fixture.jpg', '', 'data:text/plain,invalid', '/assets/tokenisation.jpg']);
+  const noImages = await new Service('fast-no-images', 0).getNews();
+  assert.equal(noImages.length, 54);
+  assert.ok(noImages.every(row => !row.ArticleImageUrl));
   assert.equal(new Set(articles.map(article => article.Category)).size, 9);
   assert.ok(articles.every(article => article.sourceurl.startsWith('http://localhost:4999/sample-source.html')));
   const events = await service.getViews();

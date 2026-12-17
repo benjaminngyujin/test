@@ -8,25 +8,31 @@ handoffs. Paths below are relative to the project root containing src.
 ```text
 Production:
 src/webparts/innovationPulse/InnovationPulseWebPart.ts
-  → SharePointListsService → configured real SharePoint lists
+  → internalNetwork/ (SharePointListsService) → configured SharePoint lists
   → components/InnovationPulse.tsx
 
 Optional local preview:
 mocked-src/index.tsx
-  → MockInnovationPulseService → fictional in-memory records
+  → MockInnovationPulseService → fictional records
   → the SAME src/webparts/innovationPulse/components/InnovationPulse.tsx
 ```
 
 - Edit product layout, styles, article transitions and assets in src. The mock
   host imports these actual files; no copying or synchronising UI files is needed.
-- `IInnovationPulseService` is the shared boundary. If its contract or news models
-  change, update both implementations when mocked-src is present.
-- Keep the production entry point wired to SharePointListsService. Do not add a
+- `IInnovationPulseService` and `PulseDataError` form the shared boundary. If
+  the contract or models change, update both implementations when mocked-src is present.
+- Everything that depends on the internal network (list sources, column mapping,
+  SharePoint REST calls and live error classification) lives in
+  `src/webparts/innovationPulse/internalNetwork/`. Do not reference list IDs, REST
+  URLs or network clients elsewhere. The web part alone imports the integration
+  entry; the mock and UI cannot import any integration module. `npm test` and
+  the mock bundler enforce these rules.
+- Keep the production entry point wired to the services from `internalNetwork/`. Do not add a
   production mock toggle, automatic fixture fallback or dependency on mocked-src.
 - Keep fictional data and preview controls outside src, in mocked-src. Production
   tests can use isolated stubs; those are not runtime sample content.
-- Real list names/GUIDs are web-part properties; field mappings live in
-  `src/webparts/innovationPulse/services/listSchema.ts`. Do not overwrite either
+- Real list names/GUIDs and site URLs live in `src/webparts/innovationPulse/internalNetwork/config.ts`; field mappings live in
+  `src/webparts/innovationPulse/internalNetwork/listSchema.ts`. Do not overwrite either
   to run UI previews. Changes to real list access do not affect the mock service.
 - Keep SharePoint settings and unrelated existing user changes intact.
 

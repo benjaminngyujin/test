@@ -7,21 +7,33 @@ the same UI in src. See [../AGENTS.md](../AGENTS.md) for agent instructions.
 
 `InnovationPulse.tsx` receives an
 `IInnovationPulseService` through props. The web part creates a
-`SharePointListsService` using its authenticated SPFx context. List contents are
+`SharePointListsService` from `internalNetwork/`, using its authenticated SPFx
+context. Everything that depends on the internal network is in
+`src/webparts/innovationPulse/internalNetwork/`; see its README. List contents are
 read at runtime and are not included in the source handoff or deployment package.
 
 ## Set up after porting
 
-1. Build and deploy the web part to your SharePoint site.
-2. Edit the page and open the web part's properties.
-3. Enter **News list name or GUID**. This is a list on the current SharePoint web.
-4. Optionally enter **Interactions list name or GUID** to enable readership
-   insights for users who can read that list.
-5. Enable **Record readership interactions** only if you want page visits, tile
-   clicks, and source-link clicks written to the interactions list. It is off by
-   default. Reads and writes use the signed-in user's SharePoint permissions.
-6. Apply/save the page. Verify articles, filtering, images, and permissions using
-   accounts with the intended access. The source does not contain a real list ID.
+1. Edit `src/webparts/innovationPulse/internalNetwork/config.ts`. Set `news.list` and
+   `interactions.list` to the desired list names or GUIDs; leave the interactions
+   list blank to disable insights and tracking.
+2. Set each `siteUrl` to the absolute URL of the SharePoint web containing that
+   list, without `/_api`, a query, or a fragment. A blank URL uses the web hosting
+   the web part. The lists may use different sites. The existing list IDs are
+   retained as defaults; review them before deploying to another environment.
+3. Build and deploy the web part. Configuration is bundled at build time, so
+   changing it requires a rebuild and redeployment. Saved list properties from
+   older versions are ignored; the config file is the source of truth.
+4. The web-part properties display the configured sources and allow setting
+   **Record readership interactions**. New web parts default to enabled. Reads
+   and writes use the signed-in user's SharePoint permissions.
+5. Apply/save the page. Verify articles, filtering, images, and permissions using
+   accounts with the intended access.
+
+The configured webs must be reachable by SPFx with the signed-in user's
+permissions and the tenant's authentication and cross-origin policies. URLs
+on a different tenant or origin may require additional authentication or
+configuration; they are not guaranteed to work merely by changing the URL.
 
 An unset news list produces a setup message. An empty list produces an empty
 state. Failed requests produce an error; no sample articles are substituted.
@@ -29,7 +41,7 @@ Blank interactions configuration disables both insights and tracking.
 
 ## Match your columns
 
-Edit `src/webparts/innovationPulse/services/listSchema.ts` if your column names
+Edit `src/webparts/innovationPulse/internalNetwork/listSchema.ts` if your column names
 differ. Each mapping value may be a **display name or internal name**. The service
 queries the list's field definitions to find the real internal name, preferring
 an exact internal-name match. Ambiguous display names cause an explicit error.
@@ -79,8 +91,8 @@ come from `pageContext.user`; the account is the SharePoint login name.
 
 Lookup, Person, taxonomy, multi-choice, calculated, and modern Image fields need
 explicit service changes before use. Do not map them as plain strings. To use a
-list on another web, change service construction deliberately; the property pane
-currently targets the web hosting this web part.
+list on another web, set that list's `siteUrl` in `internalNetwork/config.ts` and verify access
+from the hosting site.
 
 ## Developer edit map
 
@@ -88,11 +100,14 @@ All paths below are under `src/webparts/innovationPulse/`.
 
 | Change | File |
 | --- | --- |
-| List settings, service creation, SPFx context | `InnovationPulseWebPart.ts` |
-| Default settings (blank list names, tracking off) | `InnovationPulseWebPart.manifest.json` |
-| Column names | `services/listSchema.ts` |
-| REST requests, paging, field mapping, permissions, writes | `services/SharePointListsService.ts` |
-| Contract consumed by the UI | `services/IInnovationPulseService.ts` |
+| List names/GUIDs and site URLs | `internalNetwork/config.ts` |
+| Service creation from the SPFx context, property-pane source labels | `internalNetwork/index.ts` |
+| Tracking property and wiring services into the UI | `InnovationPulseWebPart.ts` |
+| Default tracking property for new web parts | `InnovationPulseWebPart.manifest.json` |
+| Column names | `internalNetwork/listSchema.ts` |
+| REST requests, paging, field mapping, permissions, writes | `internalNetwork/SharePointListsService.ts` |
+| Live HTTP/access/transport error classification | `internalNetwork/requestErrors.ts` |
+| Contracts consumed by the UI | `services/IInnovationPulseService.ts` |
 | Article and interaction types | `models/NewsModels.ts` |
 | Loading/error states, filters, article display | `components/InnovationPulse.tsx` |
 | Category banner mapping | `presentation/categoryBanners.ts` |
@@ -100,7 +115,7 @@ All paths below are under `src/webparts/innovationPulse/`.
 
 Keep list access out of `InnovationPulse.tsx`. It calls asynchronous service
 methods, handles failures, and discards late news/insight results. Changing web
-part settings creates a new service and remounts the component. Failed tracking
+part tracking settings creates a new service and remounts the component. Failed tracking
 does not prevent reading an article. SharePoint enforces list/item permissions;
 hiding an Insights tab is not an access-control boundary. CSV exports contain
 only interaction records returned for the current user.

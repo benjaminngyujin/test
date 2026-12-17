@@ -31,7 +31,7 @@ See the root `AGENTS.md` and portable `src/AGENTS.md` for agent instructions.
 ```text
 mocked-src/index.tsx → MockInnovationPulseService → fictional, in-memory records
                    ↘ shared src/.../components/InnovationPulse.tsx
-src/.../InnovationPulseWebPart.ts → SharePointListsService → configured real lists
+src/.../InnovationPulseWebPart.ts → internalNetwork/ services → configured real lists
 ```
 
 Edit layout, styles, transitions and category banners in **src**. Both flows use
@@ -41,8 +41,9 @@ There is no production mock switch and no automatic mock fallback on live errors
 
 Editing a shared component, style or imported image in src rebuilds the preview;
 wait for the ready message, then refresh the browser. This does not automatically
-reload the browser. Editing SharePointListsService, listSchema or the live web-part
-entry point affects the real integration only; the mock host does not import them.
+reload the browser. Editing `internalNetwork/` or the live
+web-part entry point affects the real integration only; the mock host does not
+import them, and `mock:build` fails if its bundle does.
 
 `fixtures.ts` supplies 54 fictional articles across nine categories and 72
 readership events across three months. Source article links open a local sample
@@ -56,7 +57,7 @@ tabs and using the product Refresh button keep the same mock service instance.
 The development toolbar supports populated data, empty articles, news errors,
 hidden Insights, empty Insights, Insights errors, tracking errors and sparse
 metadata/long titles. The delay selector exposes loading states. Empty Insights
-deliberately suppresses tracking to keep that empty state reproducible.
+deliberately suppresses tracking to keep that empty state reproducible. FAST uses those same fixture articles; no separate assistant simulator is loaded.
 
 Exercise search, category filtering, reader opening/closing, source links,
 Insights month selection and CSV export in the shared UI. These are actual UI
@@ -85,7 +86,7 @@ still need verification in the destination SharePoint environment.
 
 Copy **src/** only, as before, and follow `src/DEVELOPER_GUIDE.md`. Normal
 `npm test`, `npm run lint` and `npm run build` do not require mocked-src or include
-it in the production bundle. Keep real list names/GUIDs in the SharePoint web-part
-properties; no mock action changes them. Copy mocked-src as well only if you want
+it in the production bundle. Keep real list names/GUIDs in
+`src/webparts/innovationPulse/internalNetwork/config.ts`; no mock action changes them. Copy mocked-src as well only if you want
 the optional offline UI harness in the destination environment. Installation still
 requires registry access or a populated package cache.

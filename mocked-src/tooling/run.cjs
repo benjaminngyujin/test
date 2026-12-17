@@ -28,9 +28,9 @@ const report = (error, stats) => {
     return;
   }
   // Guard the mock dependency graph: this host must never construct the live service.
-  const modules = stats.toJson({ all: false, modules: true }).modules || [];
-  if (modules.some(module => /SharePointListsService|InnovationPulseWebPart\.ts/.test(module.name || ''))) {
-    console.error('Mock bundle unexpectedly includes a live SharePoint entry point.');
+  const modules = stats.compilation.modules;
+  if (Array.from(modules).some(module => /internalNetwork[\\/]|SharePointListsService|InnovationPulseWebPart\.ts/.test(module.identifier()))) {
+    console.error('Mock bundle unexpectedly includes a live SharePoint entry point or internal-network module.');
     process.exitCode = 1;
     return;
   }

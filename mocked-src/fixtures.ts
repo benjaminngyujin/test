@@ -13,6 +13,18 @@ const topics = [
   ['Quantum Computing', 'Banks investigate quantum-safe communications']
 ];
 
+// Explicitly assigned image records for selected fictional articles. Not used as fallback hero artwork.
+const articlePhotos: { [id: number]: string } = {
+  // eslint-disable-next-line @typescript-eslint/no-var-requires -- webpack asset URL
+  1: require('./assets/news/digital-investment.jpg'),
+  // eslint-disable-next-line @typescript-eslint/no-var-requires -- webpack asset URL
+  7: require('./assets/news/tokenisation.jpg'),
+  // eslint-disable-next-line @typescript-eslint/no-var-requires -- webpack asset URL
+  25: require('./assets/news/ai-assistants.jpg'),
+  // eslint-disable-next-line @typescript-eslint/no-var-requires -- webpack asset URL
+  43: require('./assets/news/cross-border.jpg')
+};
+
 export function createArticles(): INewsItem[] {
   return topics.reduce<INewsItem[]>((items, [Category, headline], categoryIndex) => {
     for (let variant = 0; variant < 6; variant++) {
@@ -25,7 +37,7 @@ export function createArticles(): INewsItem[] {
         Region: ['Asia-Pacific', 'US / North America', 'Asia-Pacific', 'Europe', 'Asia-Pacific', 'Global / Multi-region'][variant], Country: variant % 2 ? 'Singapore' : 'Multiple markets',
         SourcePublishDate: `2026-11-${String(22 - variant).padStart(2, '0')}T08:00:00Z`,
         DBSImplication: 'Illustrative implication: evaluate customer value, integration needs and operational readiness before considering a limited pilot.',
-        SourcePublisher: 'Pulse Demo Newsroom', ArticleImageUrl: '', InDib: variant % 2 === 0
+        SourcePublisher: 'Pulse Demo Newsroom', ArticleImageUrl: articlePhotos[Id] || '', InDib: variant % 2 === 0
       });
     }
     return items;

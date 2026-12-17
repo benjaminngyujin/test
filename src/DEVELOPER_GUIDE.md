@@ -32,13 +32,17 @@ The build creates:
 sharepoint/solution/innovation-pulse-spfx.sppkg
 ```
 
+Before building, set the list names or GUIDs and optional site URLs in
+`src/webparts/innovationPulse/internalNetwork/config.ts`. A blank site URL uses the hosting
+SharePoint web; each list can instead use a different accessible site. Rebuild
+and redeploy after changing this file.
+
 Use your team's normal SharePoint app-catalog deployment process to install this
 package, then add the web part to a SharePoint page. Building does not deploy it.
-After deployment, edit the web part and set **News list name or GUID**.
-The list must be on the current SharePoint site. No mock articles are included.
-Optionally set an interactions list for insights; turn on readership recording
-only if you want to save interaction records. See [list setup](docs/live-lists.md)
-for the expected columns and how to map your list.
+No mock articles are included. Readership recording is enabled by default for
+new web parts; turn it off in the web-part properties if you do not want to save
+interaction records. See [list setup](docs/live-lists.md) for permissions,
+expected columns, and mapping.
 
 ## Where to make changes
 
@@ -47,7 +51,9 @@ for the expected columns and how to map your list.
 | Page layout and filtering | `src/webparts/innovationPulse/components/InnovationPulse.tsx` |
 | Colours, spacing, and styling | `src/webparts/innovationPulse/components/InnovationPulse.module.scss` |
 | Card-to-popup animation | `src/webparts/innovationPulse/components/ArticleDialog.tsx` |
-| List columns and real list access | `src/webparts/innovationPulse/services/listSchema.ts` and `SharePointListsService.ts` |
+| Anything that depends on the internal network | `src/webparts/innovationPulse/internalNetwork/` (start with its integration README) |
+| List names/GUIDs and site URLs | `src/webparts/innovationPulse/internalNetwork/config.ts` |
+| List columns and real list access | `src/webparts/innovationPulse/internalNetwork/listSchema.ts` and `SharePointListsService.ts` |
 | Category names and banner mapping | `src/webparts/innovationPulse/presentation/categoryBanners.ts` |
 | Banner images | `src/webparts/innovationPulse/assets/banners/` |
 | Build settings and dependency versions | `src/project/` |
@@ -132,7 +138,7 @@ http://localhost:4322. Source edits rebuild automatically; refresh to see them.
 Use the development toolbar to simulate empty data, failures and Insights access.
 See `mocked-src/README.md` for the scenarios and checks.
 
-The production entry point always uses SharePointListsService. Mock previewing
+The production entry point always uses the services from `internalNetwork/`. Mock previewing
 never changes list settings or column mappings. Continue copying **src/** alone
 for production handoff; no mock files need to be replaced or removed. Copy the
 sibling mocked-src folder only when local UI preview is also wanted. The optional

@@ -5,7 +5,7 @@ import styles from './InnovationPulse.module.scss';
 
 interface IArticleDialogProps {
   title: string;
-  source?: HTMLButtonElement;
+  source?: HTMLElement;
   onClose: () => void;
   children: React.ReactNode;
 }
@@ -78,7 +78,7 @@ export function ArticleDialog({ title, source, onClose, children }: IArticleDial
   React.useLayoutEffect(() => {
     if (!mountedPanel || !body.current || !overlay.current) return;
     const destination = mountedPanel.getBoundingClientRect();
-    const origin = source?.isConnected ? source.getBoundingClientRect() : undefined;
+    const origin = source?.isConnected && source.tagName === 'BUTTON' && !source.hasAttribute('data-pulse-no-transition') ? source.getBoundingClientRect() : undefined;
     const sourceImage = source?.querySelector<HTMLElement>('[data-article-image]');
     const readerImage = mountedPanel.querySelector<HTMLElement>('[data-article-image]');
     const imageDestination = readerImage?.getBoundingClientRect();
@@ -93,7 +93,7 @@ export function ArticleDialog({ title, source, onClose, children }: IArticleDial
       const shadow = getComputedStyle(mountedPanel).boxShadow;
       gsap.set(body.current, { width: mountedPanel.clientWidth });
       gsap.set(mountedPanel, { position: 'fixed', margin: 0, maxHeight: 'none', overflow: 'hidden', willChange: 'left,top,width,height' });
-      if (source) source.style.opacity = '0';
+      if (source && hasOrigin) source.style.opacity = '0';
       timeline.current = gsap.timeline({ onComplete: () => {
         // Restore the normal layout and its real image together, without a duplicate-image flash.
         gsap.set(mountedPanel, { clearProps: 'position,margin,left,top,width,height,maxHeight,overflow,opacity,borderRadius,boxShadow,willChange' });
@@ -141,7 +141,7 @@ export function ArticleDialog({ title, source, onClose, children }: IArticleDial
     }
     const element = panel.current;
     const current = element.getBoundingClientRect();
-    const origin = source?.isConnected ? source.getBoundingClientRect() : undefined;
+    const origin = source?.isConnected && source.tagName === 'BUTTON' && !source.hasAttribute('data-pulse-no-transition') ? source.getBoundingClientRect() : undefined;
     const canReturn = origin && origin.width > 0 && origin.height > 0 && origin.bottom > 0 && origin.top < window.innerHeight;
     const sourceImage = source?.querySelector<HTMLElement>('[data-article-image]');
     const readerImage = element.querySelector<HTMLElement>('[data-article-image]');

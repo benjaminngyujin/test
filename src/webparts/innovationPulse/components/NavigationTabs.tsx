@@ -4,8 +4,8 @@ import styles from './InnovationPulse.module.scss';
 // Measure before paint in the browser; keep static rendering free of layout effects.
 const useLayoutEffect = typeof document === 'undefined' ? React.useEffect : React.useLayoutEffect;
 
-type Tab = 'articles' | 'signals' | 'insights';
-interface INavigationTabsProps { activeTab: Tab; canViewInsights: boolean; onChange: (tab: Tab) => void; }
+export type NavigationTab = 'articles' | 'insights';
+interface INavigationTabsProps { activeTab: NavigationTab; canViewInsights: boolean; onChange: (tab: NavigationTab) => void; }
 
 export const NavigationTabs: React.FC<INavigationTabsProps> = ({ activeTab, canViewInsights, onChange }) => {
   const nav = React.useRef<HTMLElement>(null);
@@ -25,7 +25,7 @@ export const NavigationTabs: React.FC<INavigationTabsProps> = ({ activeTab, canV
     element.querySelectorAll('button').forEach(button => observer.observe(button));
     return () => observer.disconnect();
   }, [activeTab, canViewInsights]);
-  const tabs: { id: Tab; label: string }[] = [{ id: 'articles', label: 'Articles' }, { id: 'signals', label: 'Signals' }];
+  const tabs: { id: NavigationTab; label: string }[] = [{ id: 'articles', label: 'Articles' }];
   if (canViewInsights) tabs.push({ id: 'insights', label: 'Insights' });
   const navigate = (event: React.KeyboardEvent<HTMLElement>): void => {
     const index = tabs.findIndex(tab => tab.id === activeTab);

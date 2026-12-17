@@ -2,8 +2,8 @@ import { IInnovationPulseService } from '../src/webparts/innovationPulse/service
 import { INewsItem, IViewEvent, InteractionType } from '../src/webparts/innovationPulse/models/NewsModels';
 import { createArticles, createEvents } from './fixtures';
 
-export type Scenario = 'populated' | 'empty' | 'news-error' | 'no-insights' | 'empty-insights' | 'insights-error' | 'tracking-error' | 'sparse';
-export const scenarios: Scenario[] = ['populated', 'empty', 'news-error', 'no-insights', 'empty-insights', 'insights-error', 'tracking-error', 'sparse'];
+export type Scenario = 'populated' | 'empty' | 'news-error' | 'no-insights' | 'empty-insights' | 'insights-error' | 'tracking-error' | 'sparse' | 'fast-image-errors' | 'fast-no-images';
+export const scenarios: Scenario[] = ['populated', 'empty', 'news-error', 'no-insights', 'empty-insights', 'insights-error', 'tracking-error', 'sparse', 'fast-image-errors', 'fast-no-images'];
 
 export class MockInnovationPulseService implements IInnovationPulseService {
   private readonly articles: INewsItem[] = createArticles();
@@ -15,6 +15,17 @@ export class MockInnovationPulseService implements IInnovationPulseService {
       this.articles = [{ ...this.articles[0], Title: 'A deliberately long demonstration headline to exercise wrapping in small cards and narrow article readers across different screen sizes',
         Category: 'New demonstration category', SubCategory: '', Region: '', Country: '', SourcePublishDate: '', SourcePublisher: '', DBSImplication: '', sourceurl: '' },
       { ...this.articles[1], Category: '', articledate: '', articlebody: '' }];
+    }
+    if (scenario === 'fast-image-errors') {
+      this.articles = [
+        { ...this.articles[0], Title: 'Fixture with a broken image link', ArticleImageUrl: '/missing-fast-fixture.jpg' },
+        { ...this.articles[1], Title: 'Fixture without an image in the list', ArticleImageUrl: '' },
+        { ...this.articles[2], Title: 'Fixture with an invalid image URL', ArticleImageUrl: 'data:text/plain,invalid' },
+        this.articles[6]
+      ];
+    }
+    if (scenario === 'fast-no-images') {
+      this.articles = this.articles.map(article => ({ ...article, ArticleImageUrl: '' }));
     }
     this.events = scenario === 'empty-insights' ? [] : createEvents(this.articles);
   }
